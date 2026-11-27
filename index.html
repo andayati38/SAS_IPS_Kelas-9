@@ -45,7 +45,7 @@ button{cursor:pointer;font:inherit}.b{background:#2457d6;color:#fff;border:0;bor
 </main><div id="ov" hidden></div>
 
 <script>
-const CFG={sheet:"https://script.google.com/macros/s/AKfycbyUcQyrbcHal-5GB_wXmY2Iup109OzdXAZhj9m47K4VrHLtnc5JqOm03DYdsKHCy7dM/exec",minutes:120,maxWarn:3};
+const CFG={sheet:"https://script.google.com/macros/s/AKfycbxTCAK5nrlk_HiDNEacfN7vP95JbOSRA_VsZvCPOA4u4sv095iMFvhMuQ4aJ-t8FY8G/exec",minutes:120,maxWarn:3};
 const T=["Manusia","Perubahan Sosial","Globalisasi","Kearifan Lokal","Uang","Lembaga Keuangan","Interaksi Abad-21","Transaksi Digital","Literasi Finansial"],N=[4,5,6,5,6,7,5,8,4];
 const R=[
 ["👨‍👩‍👧‍👦","Manusia","Manusia adalah makhluk sosial dan ekonomi. Kebutuhan tak terbatas sedangkan alat pemuas terbatas, sehingga manusia saling bergantung. Perbedaan pekerjaan = diferensiasi sosial."],
@@ -171,7 +171,7 @@ let GP="",G=[];
 const gApi=async p=>(await fetch(CFG.sheet+"?"+new URLSearchParams({...p,pw:GP}))).json();
 async function loadG(){const d=await gApi({action:"list"});if(d.error)throw 0;G=d.rows;drawG()}
 async function guruLogin(){
- if(!CFG.sheet.startsWith("http"))return alert("https://script.google.com/macros/s/AKfycbyUcQyrbcHal-5GB_wXmY2Iup109OzdXAZhj9m47K4VrHLtnc5JqOm03DYdsKHCy7dM/exec");
+ if(!CFG.sheet.startsWith("http"))return alert("https://script.google.com/macros/s/AKfycbxTCAK5nrlk_HiDNEacfN7vP95JbOSRA_VsZvCPOA4u4sv095iMFvhMuQ4aJ-t8FY8G/exec");
  GP=$("gp").value;
  try{await loadG();$("gl").hidden=true;$("gd").hidden=false}catch(e){GP="";alert("Password salah atau gagal terhubung.")}
 }
