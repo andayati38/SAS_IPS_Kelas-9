@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ujian IPS Kelas 9 - Semester Ganjil</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#eef3fb;color:#1d2433;user-select:none;-webkit-user-select:none}
+main{max-width:820px;margin:auto;padding:14px}
+.c{background:#fff;border-radius:16px;padding:18px;box-shadow:0 2px 10px #0001;margin-bottom:12px}
+h1{margin:0 0 6px;font-size:1.5rem}input{width:100%;padding:11px;margin:5px 0;border:1px solid #bcc7dc;border-radius:10px;font-size:1rem;user-select:text}
+button{cursor:pointer;font:inherit}.b{background:#2457d6;color:#fff;border:0;border-radius:10px;padding:11px 16px;margin:4px 4px 4px 0}.b.g{background:#e3e9f6;color:#1d2433}.b.r{background:#c93a3a}
+.em{font-size:5rem;text-align:center;background:linear-gradient(135deg,#dbe8ff,#fff1d6);border-radius:14px;padding:14px}
+.cap{text-align:center;font-style:italic;color:#56607a;margin:6px 0 12px}
+.o{display:block;width:100%;text-align:left;background:#f6f8fd;border:2px solid #d5dcec;border-radius:10px;padding:11px;margin:7px 0}.o.sel{border-color:#2457d6;background:#e4ecff}
+.top{display:flex;justify-content:space-between;font-weight:600}#gr{display:flex;flex-wrap:wrap;gap:5px}
+#gr button{width:34px;height:34px;border:1px solid #bcc7dc;border-radius:8px;background:#fff}#gr .a{background:#2457d6;color:#fff}#gr .n{outline:3px solid #f5a623}
+.rg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}.rg .c{margin:0}.rg .e{font-size:2.6rem}
+#ov{position:fixed;inset:0;background:#000c;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:9}
+.ok{color:#1a8a3c}.no{color:#c93a3a}.pb{border-left:5px solid #ccd;padding-left:10px;margin:10px 0}
+</style></head><body><main>
+
+<div id="s1" class="c">
+<h1>📝 Ujian IPS Kelas 9</h1><p>Semester Ganjil · 50 soal pilihan ganda · 60 menit</p>
+<input id="nm" placeholder="Nama lengkap"><input id="kl" placeholder="Kelas (mis. 9A)"><input id="ab" placeholder="No. absen" inputmode="numeric">
+<p><b>Aturan:</b> ujian berjalan layar penuh. Pindah tab/aplikasi atau keluar layar penuh dicatat sebagai pelanggaran. 3x pelanggaran = ujian otomatis dikumpulkan. Copy, paste, klik kanan dan inspect dinonaktifkan. Satu kali kesempatan per siswa.</p>
+<button class="b g" onclick="show('sR')">📘 Baca Rangkuman</button><button class="b" onclick="start()">Mulai Ujian ▶</button><button class="b g" onclick="show('sG')">👩‍🏫 Masuk Guru</button>
+</div>
+
+<div id="sR" hidden><div class="c"><h1>📘 Rangkuman Materi</h1><button class="b g" onclick="show('s1')">← Kembali</button></div><div class="rg" id="rg"></div></div>
+
+<div id="sQ" hidden>
+<div class="c top"><span id="pg"></span><span id="wr"></span><span id="tm"></span></div>
+<div class="c"><div class="em" id="em"></div><div class="cap" id="cap"></div><h3 id="qt"></h3><div id="op"></div>
+<button class="b g" onclick="go(-1)">◀ Sebelumnya</button><button class="b" onclick="go(1)">Berikutnya ▶</button></div>
+<div class="c"><div id="gr"></div><br><button class="b r" onclick="if(confirm('Kumpulkan jawaban sekarang?'))finish('Selesai')">Kumpulkan Jawaban</button></div>
+</div>
+
+<div id="sG" hidden>
+<div class="c" id="gl"><h1>👩‍🏫 Panel Guru</h1><input id="gp" type="password" placeholder="Password guru"><button class="b" onclick="guruLogin()">Masuk</button><button class="b g" onclick="show('s1')">← Kembali</button></div>
+<div id="gd" hidden><div class="c"><h2>📊 Rekap Nilai</h2><p id="gs"></p><input id="gq" placeholder="Cari nama / kelas..." oninput="drawG()">
+<button class="b" onclick="csvG()">⬇ Unduh CSV</button><button class="b g" onclick="loadG()">🔄 Muat ulang</button><button class="b g" onclick="GP='';$('gd').hidden=true;$('gl').hidden=false;$('gp').value='';show('s1')">Keluar</button></div>
+<div class="c" style="overflow:auto"><table id="gt" style="width:100%;border-collapse:collapse;font-size:.9rem"></table></div></div>
+</div>
+<div id="sE" hidden><div class="c" id="rs"></div><div id="pb"></div></div>
+</main><div id="ov" hidden></div>
+
+<script>
+const CFG={sheet:"PASTE_URL_WEB_APP_GOOGLE_APPS_SCRIPT_DI_SINI",minutes:60,maxWarn:3};
+const T=["Manusia","Perubahan Sosial","Globalisasi","Kearifan Lokal","Uang","Lembaga Keuangan","Interaksi Abad-21","Transaksi Digital","Literasi Finansial"],N=[4,5,6,5,6,7,5,8,4];
+const R=[
+["👨‍👩‍👧‍👦","Manusia","Manusia adalah makhluk sosial dan ekonomi. Kebutuhan tak terbatas sedangkan alat pemuas terbatas, sehingga manusia saling bergantung. Perbedaan pekerjaan = diferensiasi sosial."],
+["🏙️","Perubahan Sosial","Perubahan struktur dan pola hubungan masyarakat. Faktor internal: pertambahan penduduk, penemuan baru. Eksternal: bencana, pengaruh budaya asing. Cepat = revolusi, lambat = evolusi."],
+["🌍","Globalisasi","Mendunianya hubungan antarbangsa karena teknologi komunikasi dan transportasi. Positif: pasar luas, informasi cepat. Negatif: lunturnya budaya lokal. Saring budaya asing dengan nilai Pancasila."],
+["🏞️","Kearifan Lokal","Pandangan hidup dan pengetahuan setempat yang diwariskan: sasi (Maluku), subak (Bali), gotong royong. Dilestarikan dengan memadukan tradisi dan teknologi."],
+["🪙","Uang","Fungsi: alat tukar, satuan hitung, penyimpan nilai, alat pembayaran utang. Lahir karena barter sulit (harus saling cocok). Inflasi = kenaikan harga umum terus-menerus. BI mengedarkan rupiah."],
+["🏦","Lembaga Keuangan","Bank (umum, BPR) menghimpun dan menyalurkan dana. Non-bank: koperasi, asuransi, pegadaian, pasar modal. OJK mengatur dan mengawasi jasa keuangan."],
+["💬","Interaksi Abad-21","Interaksi digital tanpa batas ruang. Keterampilan 4C: critical thinking, creativity, collaboration, communication. Cek kebenaran berita, jaga etika digital."],
+["📱","Transaksi Digital","E-commerce, QRIS, e-wallet, kartu debit, fintech. Efisien waktu dan biaya, tetapi waspada phishing; jangan bagikan OTP."],
+["💰","Literasi Finansial","Buat anggaran, utamakan kebutuhan, menabung di awal, hindari pinjol ilegal dan investasi bodong (cek izin OJK, untung harus logis)."]];
+// [gambar, teks gambar, soal, JAWABAN BENAR, salah1, salah2, salah3]
+const Q=[
+["👨‍👩‍👧‍👦","Warga bergotong royong membersihkan kampung","Gotong royong membuktikan bahwa manusia adalah makhluk ...","sosial","individu saja","soliter","tidak bergantung"],
+["🍚🛒","Ibu membeli beras di pasar","Manusia melakukan kegiatan ekonomi karena ...","kebutuhan tak terbatas sedangkan alat pemuas terbatas","kebutuhan terbatas","alat pemuas melimpah","ingin bersaing saja"],
+["🤝","Dua orang saling menukar jasa","Saling ketergantungan antarmanusia terjadi karena ...","setiap orang punya keterbatasan dan keahlian berbeda","semua orang sama kemampuannya","manusia bisa hidup sendiri","adanya paksaan"],
+["🧑‍🌾🏭","Petani dan pekerja pabrik","Perbedaan jenis pekerjaan dalam masyarakat disebut ...","diferensiasi sosial","stratifikasi sosial","mobilitas sosial","konflik sosial"],
+["📻➡️📱","Radio digantikan ponsel pintar","Perubahan sosial adalah ...","perubahan struktur dan pola hubungan dalam masyarakat","perubahan harga barang","perpindahan penduduk saja","perubahan cuaca"],
+["🏙️","Desa tumbuh menjadi kota","Faktor internal penyebab perubahan sosial adalah ...","pertambahan penduduk","bencana alam","perang dengan negara lain","pengaruh budaya asing"],
+["🚜","Petani beralih dari cangkul ke traktor","Perubahan cara bertani tersebut didorong oleh ...","kemajuan teknologi","bencana alam","isolasi wilayah","perang saudara"],
+["🐌➡️🚀","Perubahan lambat dan cepat","Perubahan cepat yang mengubah dasar kehidupan masyarakat disebut ...","revolusi","evolusi","adaptasi","akulturasi"],
+["🏘️🌊","Warga mengungsi karena banjir","Contoh faktor eksternal perubahan sosial adalah ...","bencana alam yang memaksa warga pindah","penemuan alat baru oleh warga","bertambahnya jumlah penduduk","pemberontakan dalam masyarakat"],
+["🌍🌐","Dunia terhubung lewat internet","Globalisasi adalah ...","proses mendunianya hubungan antarbangsa di berbagai bidang","tertutupnya suatu negara","penjajahan wilayah","pembatasan perdagangan"],
+["✈️📡","Pesawat dan satelit komunikasi","Faktor utama pendorong globalisasi adalah ...","kemajuan teknologi komunikasi dan transportasi","menurunnya jumlah penduduk","isolasi politik","larangan impor"],
+["🍔🍕","Restoran cepat saji internasional","Dampak positif globalisasi di bidang ekonomi ...","pasar lebih luas dan pilihan produk beragam","hilangnya semua usaha lokal","harga selalu naik","lapangan kerja berkurang"],
+["👖🎧","Remaja meniru gaya budaya asing","Dampak negatif globalisasi pada budaya adalah ...","lunturnya nilai dan budaya lokal","meningkatnya toleransi","kemudahan belajar","kerja sama meningkat"],
+["🛡️🇮🇩","Pelajar bangga memakai produk lokal","Sikap bijak menghadapi globalisasi adalah ...","menyaring budaya asing sesuai nilai Pancasila","menolak semua hal asing","meniru seluruh budaya asing","tidak peduli perubahan"],
+["🌐🏢","Pasar bersama negara ASEAN","Tujuan Masyarakat Ekonomi ASEAN adalah ...","menciptakan pasar tunggal dan basis produksi bersama","membatasi perdagangan antarnegara","menutup pasar tenaga kerja","menghapus mata uang"],
+["🏠🌾","Rumah adat dan lumbung padi","Kearifan lokal adalah ...","pandangan hidup dan pengetahuan setempat yang diwariskan","teknologi impor","aturan negara asing","mode terkini"],
+["🌊🐟","Larangan menangkap ikan sementara","Sasi di Maluku adalah aturan adat untuk ...","melarang mengambil hasil alam agar lestari","panen sebanyak-banyaknya","pesta adat","alat pembayaran"],
+["🏞️","Sawah berundak di Bali","Subak adalah sistem ... tradisional di Bali","pengairan sawah","perdagangan","pelayaran","penangkapan ikan"],
+["🧵","Pengrajin batik menjual lewat marketplace","Upaya melestarikan kearifan lokal di era global ...","memadukan tradisi dengan teknologi, mis. promosi daring","melarang generasi muda mempelajarinya","menggantinya dengan produk asing","membiarkannya punah"],
+["🤲🏘️","Warga membangun rumah bersama","Nilai utama dalam gotong royong adalah ...","kebersamaan dan kepedulian","persaingan","individualisme","materialisme"],
+["🪙💵","Koin dan uang kertas","Uang yang dipakai menukar barang dan jasa berfungsi sebagai ...","alat tukar","alat produksi","alat pemaksa","alat hukuman"],
+["🐄🌾","Seorang peternak menukar sapi dengan padi","Kesulitan sistem barter yang melahirkan uang adalah ...","sulit menemukan pihak dengan kebutuhan yang saling cocok","terlalu banyak uang beredar","nilai tukar selalu tetap","tidak ada barang"],
+["🐷💰","Menabung di celengan","Menabung menunjukkan fungsi uang sebagai ...","penyimpan nilai","satuan hitung","alat tukar","pengukur pajak"],
+["🏷️","Label harga di toko","Harga menunjukkan fungsi uang sebagai ...","satuan hitung (pengukur nilai)","penyimpan nilai","alat pembayaran utang","alat produksi"],
+["📈🛒","Harga kebutuhan pokok naik terus","Inflasi adalah ...","kenaikan harga barang secara umum dan terus-menerus","penurunan harga barang","bertambahnya tabungan","naiknya gaji"],
+["🏛️💴","Gedung bank sentral","Lembaga yang berwenang mengedarkan rupiah adalah ...","Bank Indonesia","OJK","BPK","Pegadaian"],
+["🏦","Nasabah di kantor bank","Kegiatan pokok bank adalah ...","menghimpun dana dan menyalurkan kredit","menjual barang konsumsi","mencetak uang","memungut pajak"],
+["🧑‍🤝‍🧑🏪","Anggota koperasi menabung","Contoh lembaga keuangan bukan bank adalah ...","koperasi simpan pinjam","bank umum","BPR","bank sentral"],
+["🛡️🚗","Pemilik kendaraan memiliki polis","Fungsi utama asuransi adalah ...","mengalihkan risiko kerugian","memberi kredit","mencetak uang","mengatur moneter"],
+["📉📊","Layar pergerakan saham","Di pasar modal diperjualbelikan ...","efek seperti saham dan obligasi","beras dan sayur","uang kertas","barang bekas"],
+["🧑‍⚖️🏢","Petugas pengawas jasa keuangan","Tugas OJK adalah ...","mengatur dan mengawasi sektor jasa keuangan","mencetak uang","memungut pajak","menetapkan harga BBM"],
+["💍🏪","Menggadaikan perhiasan","Pegadaian memberi pinjaman dengan jaminan ...","barang bergerak","tanah saja","tanpa jaminan","saham"],
+["🏘️🏦","BPR melayani masyarakat kecil","Perbedaan BPR dengan bank umum adalah BPR ...","tidak melayani giro dan tidak ikut kliring","melayani pembayaran luas","mencetak uang","menjadi bank sentral"],
+["💬📱","Siswa berdiskusi di grup chat","Ciri interaksi masyarakat abad-21 adalah ...","memanfaatkan teknologi digital tanpa batas ruang","hanya tatap muka","terbatas satu wilayah","tanpa media"],
+["🧠💡","Siswa berdiskusi memecahkan masalah","Keterampilan 4C abad-21 adalah ...","critical thinking, creativity, collaboration, communication","calculating, copying, counting, caring","competing, controlling, cheating, claiming","consuming, collecting, complaining, concealing"],
+["🕵️📰","Berita viral belum jelas sumbernya","Sikap bijak menerima berita di media sosial adalah ...","memeriksa kebenaran sebelum membagikan","langsung menyebarkan","percaya pada judul saja","menutup komentar"],
+["👨‍💻🌏","Rapat daring lintas kota","Dampak positif interaksi digital adalah ...","kolaborasi lintas wilayah lebih mudah","tatap muka selalu meningkat","privasi pasti terjaga","tidak ada risiko kejahatan siber"],
+["🙇📵","Remaja beretika di media sosial","Contoh etika digital yang baik adalah ...","menghormati pendapat dan tidak menyebar ujaran kebencian","membongkar data pribadi orang","melakukan cyberbullying","memakai akun palsu untuk menipu"],
+["📲🛍️","Belanja lewat aplikasi","E-commerce adalah ...","jual beli barang dan jasa melalui internet","jual beli langsung di pasar","barter","penukaran valuta"],
+["📱🏧","Membayar dengan memindai kode QR","QRIS adalah ...","standar kode QR pembayaran di Indonesia","kartu kredit asing","mesin ATM","jenis tabungan"],
+["💳","Membayar dengan kartu debit","Kartu debit memotong ... saat dipakai bertransaksi","saldo rekening secara langsung","utang kepada bank","pajak penghasilan","saham"],
+["👛📱","Aplikasi dompet digital","Contoh dompet digital (e-wallet) adalah ...","GoPay, OVO, DANA","saham, obligasi, reksa dana","koperasi, BPR, pegadaian","KTP, SIM, NPWP"],
+["🔐📩","Pesan palsu berisi tautan mencurigakan","Phishing adalah ...","penipuan memancing data pribadi lewat tautan/pesan palsu","pembayaran otomatis","promo resmi bank","antivirus"],
+["🔢🛡️","Kode verifikasi masuk lewat SMS","Kode OTP harus ...","dijaga dan tidak boleh dibagikan kepada siapa pun","diberikan kepada petugas yang menelepon","dipakai berulang","dibagikan di media sosial"],
+["⏱️💸","Transfer uang dalam hitungan detik","Keuntungan utama transaksi digital dibanding konvensional adalah ...","efisiensi waktu dan biaya","pasti bebas penipuan","wajib tatap muka","hanya bisa tunai"],
+["🪙💻","Layanan pinjaman dan pembayaran lewat aplikasi","Fintech adalah ...","inovasi layanan keuangan berbasis teknologi","bank pemerintah","pasar tradisional","koperasi desa"],
+["📒💰","Mencatat pemasukan dan pengeluaran","Langkah awal pengelolaan keuangan yang baik adalah ...","membuat anggaran pemasukan dan pengeluaran","berutang","membeli semua keinginan","menunda menabung"],
+["🛒🤔","Memilih antara buku pelajaran dan mainan baru","Dalam berbelanja sebaiknya ...","mendahulukan kebutuhan daripada keinginan","mendahulukan keinginan","membeli semuanya sekaligus","mengikuti tren"],
+["🐷🪙","Menyisihkan uang jajan","Cara menabung yang sehat adalah ...","menyisihkan di awal sebelum membelanjakan","menabung hanya dari sisa","tidak menabung","berutang agar bisa menabung"],
+["🚫🎰","Tawaran untung besar tanpa risiko","Menghindari investasi bodong dengan prinsip ...","legal (berizin OJK) dan logis (untung masuk akal)","untung besar dan cepat","ajakan teman dekat","iming-iming hadiah"]];
+
+const $=id=>document.getElementById(id);let S=null,tick=null,key="",lastW=0;
+function show(id){["s1","sR","sQ","sE","sG"].forEach(x=>$(x).hidden=x!=id)}
+const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+$("rg").innerHTML=R.map(r=>`<div class="c"><div class="e">${r[0]}</div><h3>${r[1]}</h3><p>${r[2]}</p></div>`).join("");
+const save=()=>{try{localStorage.setItem(key,JSON.stringify(S))}catch(e){}};
+
+function start(){
+ const nama=$("nm").value.trim(),kelas=$("kl").value.trim(),absen=$("ab").value.trim();
+ if(!nama||!kelas||!absen)return alert("Lengkapi nama, kelas, dan nomor absen.");
+ key="ips9_"+(nama+kelas+absen).toLowerCase().replace(/\s+/g,"");
+ let old=null;try{old=JSON.parse(localStorage.getItem(key))}catch(e){}
+ if(old&&old.done)return alert("Kamu sudah mengerjakan ujian ini. Satu kali kesempatan.");
+ S=old||{nama,kelas,absen,i:0,w:0,end:Date.now()+CFG.minutes*60000,o:sh([...Array(50).keys()]),p:Array.from({length:50},()=>sh([0,1,2,3])),a:Array(50).fill(null),done:false};
+ save();show("sQ");
+ try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(e){}
+ draw();clearInterval(tick);tick=setInterval(clock,1000);clock();
+}
+function clock(){const s=Math.max(0,(S.end-Date.now())/1000|0);$("tm").textContent="⏱ "+String(s/60|0).padStart(2,"0")+":"+String(s%60).padStart(2,"0");if(s<=0)finish("Waktu habis")}
+function go(d){S.i=Math.min(49,Math.max(0,S.i+d));save();draw()}
+function draw(){
+ const q=Q[S.o[S.i]];
+ $("em").textContent=q[0];$("cap").textContent="Gambar: "+q[1];$("qt").textContent=(S.i+1)+". "+q[2];
+ $("pg").textContent="Soal "+(S.i+1)+"/50";$("wr").textContent="⚠ "+S.w+"/"+CFG.maxWarn;
+ $("op").innerHTML="";
+ S.p[S.i].forEach((k,j)=>{const b=document.createElement("button");b.className="o"+(S.a[S.i]===k?" sel":"");b.textContent="ABCD"[j]+". "+q[3+k];b.onclick=()=>{S.a[S.i]=k;save();draw()};$("op").append(b)});
+ $("gr").innerHTML="";
+ for(let i=0;i<50;i++){const b=document.createElement("button");b.textContent=i+1;b.className=(S.a[i]!==null?"a ":"")+(i==S.i?"n":"");b.onclick=()=>{S.i=i;save();draw()};$("gr").append(b)}
+}
+function warn(why){
+ if(!S||S.done||$("sQ").hidden)return;
+ if(Date.now()-lastW<1500)return;lastW=Date.now();
+ S.w++;save();$("wr").textContent="⚠ "+S.w+"/"+CFG.maxWarn;
+ if(S.w>=CFG.maxWarn){finish("Dikumpulkan otomatis: "+why);return}
+ const o=$("ov");o.hidden=false;o.innerHTML=`<div><h1>⚠ Pelanggaran ${S.w}/${CFG.maxWarn}</h1><p>${why}</p><p>Pelanggaran ke-${CFG.maxWarn} akan mengumpulkan ujian otomatis.</p><button class="b" id="okb">Kembali ke ujian</button></div>`;
+ $("okb").onclick=()=>{o.hidden=true;try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(e){}};
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)warn("Kamu meninggalkan halaman ujian.")});
+window.addEventListener("blur",()=>warn("Fokus jendela ujian hilang."));
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)warn("Kamu keluar dari layar penuh.")});
+["contextmenu","copy","cut","paste","selectstart","dragstart"].forEach(e=>document.addEventListener(e,ev=>{if(!/INPUT/.test(ev.target.tagName))ev.preventDefault()}));
+document.addEventListener("keydown",e=>{const k=e.key.toLowerCase();
+ if(e.key==="F12"||e.key==="PrintScreen"||(e.ctrlKey||e.metaKey)&&["c","v","x","u","s","p","a"].includes(k)||(e.ctrlKey||e.metaKey)&&e.shiftKey&&["i","j","c"].includes(k)){e.preventDefault();if(e.key==="PrintScreen")warn("Tombol screenshot terdeteksi.")}});
+window.addEventListener("beforeunload",e=>{if(S&&!S.done&&!$("sQ").hidden){e.preventDefault();e.returnValue=""}});
+
+function finish(reason){
+ if(S.done)return;S.done=true;clearInterval(tick);$("ov").hidden=true;
+ try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}
+ const bn=S.a.filter((k,i)=>k===0).length,nilai=bn*2;
+ S.skor=nilai;save();
+ if(CFG.sheet.startsWith("http"))fetch(CFG.sheet,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({nama:S.nama,kelas:S.kelas,absen:S.absen,benar:bn,nilai,pelanggaran:S.w,catatan:reason})}).catch(()=>{});
+ show("sE");
+ $("rs").innerHTML=`<h1>🎉 Ujian Selesai</h1><p>${S.nama} · ${S.kelas} · Absen ${S.absen}</p><h2>Nilai: ${nilai}/100</h2><p>Benar ${bn} dari 50 · Pelanggaran ${S.w} · ${reason}</p>`;
+ let h="<div class='c'><h2>📖 Pembahasan Bergambar</h2>",c=0,idx=0;
+ S.o.forEach((qi,i)=>{const q=Q[qi],ok=S.a[i]===0;
+  h+=`<div class="pb"><div style="font-size:2.4rem">${q[0]}</div><i>${q[1]}</i><p><b>${i+1}. ${q[2]}</b></p><p class="${ok?"ok":"no"}">${ok?"✅ Benar":"❌ Jawabanmu: "+(S.a[i]===null?"(kosong)":q[3+S.a[i]])}</p><p>Kunci: <b>${q[3]}</b></p></div>`});
+ $("pb").innerHTML=h+"</div>";
+}
+let GP="",G=[];
+const gApi=async p=>(await fetch(CFG.sheet+"?"+new URLSearchParams({...p,pw:GP}))).json();
+async function loadG(){const d=await gApi({action:"list"});if(d.error)throw 0;G=d.rows;drawG()}
+async function guruLogin(){
+ if(!CFG.sheet.startsWith("http"))return alert("URL Google Sheets belum diisi pada CFG.sheet.");
+ GP=$("gp").value;
+ try{await loadG();$("gl").hidden=true;$("gd").hidden=false}catch(e){GP="";alert("Password salah atau gagal terhubung.")}
+}
+function drawG(){
+ const q=$("gq").value.toLowerCase(),v=G.map(r=>+r.v[5]||0),n=v.length;
+ $("gs").textContent=n?`Peserta: ${n} · Rata-rata: ${(v.reduce((a,b)=>a+b,0)/n).toFixed(1)} · Tertinggi: ${Math.max(...v)} · Terendah: ${Math.min(...v)}`:"Belum ada data.";
+ const t=$("gt");t.innerHTML="";
+ const row=(c,tag)=>{const tr=document.createElement("tr");c.forEach(x=>{const e=document.createElement(tag||"td");e.textContent=x;e.style.cssText="border-bottom:1px solid #dde;padding:6px;text-align:left";tr.append(e)});t.append(tr);return tr};
+ row(["Nama","Kelas","Abs","Benar","Nilai","Pel.","Catatan",""],"th");
+ G.filter(r=>(r.v[1]+" "+r.v[2]).toLowerCase().includes(q)).forEach(r=>{
+  const tr=row([r.v[1],r.v[2],r.v[3],r.v[4],r.v[5],r.v[6],r.v[7],""]);
+  const b=document.createElement("button");b.textContent="🗑";b.className="b r";b.title="Hapus data (izinkan kirim ulang)";
+  b.onclick=async()=>{if(confirm("Hapus nilai "+r.v[1]+"?")){await gApi({action:"del",row:r.r});loadG()}};
+  tr.lastChild.append(b)});
+}
+function csvG(){
+ const h=["Waktu","Nama","Kelas","Absen","Benar","Nilai","Pelanggaran","Catatan"];
+ const c=[h,...G.map(r=>r.v)].map(a=>a.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(",")).join("\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+c],{type:"text/csv"}));a.download="nilai_ips9.csv";a.click();
+}
+if(location.search.includes("rangkuman"))show("sR");
+</script></body></html>
